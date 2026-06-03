@@ -1,0 +1,171 @@
+@{
+    ViewData["Title"] = "Notifications";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var newFollowers = ViewBag.NewFollowers as List<GetSocial.Models.Follow> ?? new();
+    var unreadMessages = ViewBag.UnreadMessages as List<GetSocial.Models.Message> ?? new();
+}
+
+<div class="row g-0">
+  <div class="col-lg-7 feed-col">
+    <div class="feed-header">
+      <i class="bi bi-bell-fill me-2" style="color:var(--primary)"></i>Notifications
+    </div>
+
+    <!-- TABS -->
+    <div class="custom-tabs">
+      <div class="custom-tab active" onclick="showTab(this,'allTab')">All</div>
+      <div class="custom-tab" onclick="showTab(this,'followersTab')">Followers</div>
+      <div class="custom-tab" onclick="showTab(this,'messagesTab')">Messages</div>
+    </div>
+
+    <!-- ALL TAB -->
+    <div id="allTab">
+
+      @if (!newFollowers.Any() && !unreadMessages.Any())
+      {
+        <div class="p-5 text-center" style="color:var(--text-muted)">
+          <i class="bi bi-bell" style="font-size:2.5rem;opacity:0.3"></i>
+          <p class="mt-3">No notifications yet.</p>
+        </div>
+      }
+
+      <!-- YENİ TAKİPÇİLER -->
+      @foreach (var follow in newFollowers)
+      {
+        <div class="post-card">
+          <div class="avatar-circle">@follow.Follower.FullName.Substring(0,1).ToUpper()</div>
+          <div style="flex:1">
+            <div class="d-flex align-items-center gap-2">
+              <div style="width:36px;height:36px;background:rgba(26,140,216,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--primary)">
+                <i class="bi bi-person-plus-fill"></i>
+              </div>
+              <div>
+                <span class="fw-bold">@follow.Follower.FullName</span>
+                <span style="color:var(--text-muted)"> started following you</span>
+              </div>
+              <span class="post-time ms-auto">@follow.FollowedAt.ToString("MMM d")</span>
+            </div>
+            <div class="mt-2 ms-5">
+              <a href="/Profile/Index/@follow.FollowerId" class="btn btn-sm btn-outline-primary rounded-pill px-3">View Profile</a>
+              <a href="/Profile/Follow/@follow.FollowerId" class="btn btn-sm btn-primary rounded-pill px-3 ms-1">Follow Back</a>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- OKUNMAMIŞ MESAJLAR -->
+      @foreach (var msg in unreadMessages)
+      {
+        <div class="post-card">
+          <div class="avatar-circle">@msg.Sender.FullName.Substring(0,1).ToUpper()</div>
+          <div style="flex:1">
+            <div class="d-flex align-items-center gap-2">
+              <div style="width:36px;height:36px;background:rgba(39,174,96,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#27ae60">
+                <i class="bi bi-envelope-fill"></i>
+              </div>
+              <div>
+                <span class="fw-bold">@msg.Sender.FullName</span>
+                <span style="color:var(--text-muted)"> sent you a message</span>
+              </div>
+              <span class="post-time ms-auto">@msg.SentAt.ToString("MMM d")</span>
+            </div>
+            <div class="ms-5 mt-1" style="color:var(--text-muted);font-size:0.88rem">
+              "@msg.Content"
+            </div>
+            <div class="mt-2 ms-5">
+              <a href="/Message/Index?userId=@msg.SenderId" class="btn btn-sm btn-outline-success rounded-pill px-3">Reply</a>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- FOLLOWERS TAB -->
+    <div id="followersTab" style="display:none">
+      @if (!newFollowers.Any())
+      {
+        <div class="p-5 text-center" style="color:var(--text-muted)">
+          <i class="bi bi-people" style="font-size:2.5rem;opacity:0.3"></i>
+          <p class="mt-3">No new followers yet.</p>
+        </div>
+      }
+      @foreach (var follow in newFollowers)
+      {
+        <div class="post-card">
+          <div class="avatar-circle">@follow.Follower.FullName.Substring(0,1).ToUpper()</div>
+          <div style="flex:1">
+            <div class="d-flex align-items-center gap-2">
+              <div>
+                <span class="fw-bold">@follow.Follower.FullName</span>
+                <span style="color:var(--text-muted)"> @@@follow.Follower.Username</span>
+              </div>
+              <span class="post-time ms-auto">@follow.FollowedAt.ToString("MMM d")</span>
+            </div>
+            <div class="mt-2">
+              <a href="/Profile/Index/@follow.FollowerId" class="btn btn-sm btn-outline-primary rounded-pill px-3">View Profile</a>
+              <a href="/Profile/Follow/@follow.FollowerId" class="btn btn-sm btn-primary rounded-pill px-3 ms-1">Follow Back</a>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- MESSAGES TAB -->
+    <div id="messagesTab" style="display:none">
+      @if (!unreadMessages.Any())
+      {
+        <div class="p-5 text-center" style="color:var(--text-muted)">
+          <i class="bi bi-envelope" style="font-size:2.5rem;opacity:0.3"></i>
+          <p class="mt-3">No unread messages.</p>
+        </div>
+      }
+      @foreach (var msg in unreadMessages)
+      {
+        <div class="post-card">
+          <div class="avatar-circle">@msg.Sender.FullName.Substring(0,1).ToUpper()</div>
+          <div style="flex:1">
+            <div class="d-flex align-items-center gap-2">
+              <span class="fw-bold">@msg.Sender.FullName</span>
+              <span class="post-handle">@@@msg.Sender.Username</span>
+              <span class="post-time ms-auto">@msg.SentAt.ToString("MMM d HH:mm")</span>
+            </div>
+            <div class="mt-1" style="font-size:0.93rem">@msg.Content</div>
+            <div class="mt-2">
+              <a href="/Message/Index?userId=@msg.SenderId" class="btn btn-sm btn-outline-success rounded-pill px-3">
+                <i class="bi bi-reply me-1"></i>Reply
+              </a>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+  </div>
+
+  <!-- SAĞ SIDEBAR -->
+  <div class="col-lg-3 d-none d-lg-block p-3">
+    <div class="widget-box">
+      <h6><i class="bi bi-bell me-2" style="color:var(--primary)"></i>Summary</h6>
+      <div class="d-flex justify-content-between mb-2">
+        <span style="color:var(--text-muted);font-size:0.88rem">New Followers</span>
+        <span class="fw-bold">@newFollowers.Count</span>
+      </div>
+      <div class="d-flex justify-content-between">
+        <span style="color:var(--text-muted);font-size:0.88rem">Unread Messages</span>
+        <span class="fw-bold" style="color:#27ae60">@unreadMessages.Count</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+<script>
+  function showTab(el, tabId) {
+    document.querySelectorAll('.custom-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    ['allTab','followersTab','messagesTab'].forEach(id => {
+      document.getElementById(id).style.display = id === tabId ? 'block' : 'none';
+    });
+  }
+</script>
+}

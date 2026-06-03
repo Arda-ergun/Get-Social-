@@ -1,0 +1,144 @@
+@model (List<GetSocial.Models.Post> Posts, List<int> LikedPostIds)
+@{
+    ViewData["Title"] = "Home";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var currentUser = ViewBag.CurrentUser as GetSocial.Models.User;
+    int userId = ViewBag.UserId;
+}
+
+<div style="color:red;padding:10px;font-weight:bold">Session UserId: @ViewBag.DebugSession</div>
+
+<div class="row g-0">
+  <div class="col-lg-8 feed-col">
+    <div class="feed-header">
+      <i class="bi bi-house-door-fill me-2" style="color:var(--primary)"></i>Home
+    </div>
+
+    <div class="custom-tabs">
+      <div class="custom-tab active">For You</div>
+      <div class="custom-tab">Following</div>
+      <div class="custom-tab">Trending</div>
+    </div>
+
+    <div class="composer">
+      <form asp-action="CreatePost" asp-controller="Home" method="post">
+        <div class="d-flex gap-3">
+          <div class="avatar-circle">
+            @(currentUser?.FullName.Substring(0, 1).ToUpper() ?? "?")
+          </div>
+          <div style="flex:1">
+            <textarea name="content" id="postContent" rows="3"
+              placeholder="What's happening?!" maxlength="280"
+              style="background:transparent;border:none;color:var(--text);width:100%;resize:none;outline:none;font-size:1.05rem"></textarea>
+            <div id="livePreview" style="color:var(--text-muted);font-size:0.82rem;min-height:20px;font-style:italic"></div>
+            <div class="composer-actions">
+              <div class="d-flex gap-1">
+                <button type="button" class="composer-icon-btn"><i class="bi bi-image"></i></button>
+                <button type="button" class="composer-icon-btn"><i class="bi bi-emoji-smile"></i></button>
+              </div>
+              <div class="d-flex align-items-center gap-3">
+                <span style="color:var(--text-muted);font-size:0.85rem">
+                  <span id="charCount">0</span>/280
+                </span>
+                <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4 fw-bold">Post</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    @if (!Model.Posts.Any())
+    {
+      <div class="p-5 text-center" style="color:var(--text-muted)">
+        <i class="bi bi-feather" style="font-size:2.5rem;opacity:0.3"></i>
+        <p class="mt-3">No posts yet. Be the first!</p>
+      </div>
+    }
+
+    @foreach (var post in Model.Posts)
+    {
+      <div class="post-card fade-in">
+        <a href="/Profile/Index/@post.UserId" style="text-decoration:none">
+          <div class="avatar-circle" style="background:linear-gradient(135deg,#@(Math.Abs(post.User.Username.GetHashCode()).ToString("X6").Substring(0,6)),#1a8cd8)">
+            @post.User.FullName.Substring(0, 1).ToUpper()
+          </div>
+        </a>
+        <div style="flex:1">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <a href="/Profile/Index/@post.UserId" class="post-name" style="text-decoration:none;color:var(--text)">
+              @post.User.FullName
+            </a>
+            <span class="post-handle">@@@post.User.Username</span>
+            <span class="post-time">· @post.CreatedAt.ToString("MMM d")</span>
+          </div>
+          <div class="post-body">@post.Content</div>
+          <div class="post-actions">
+            <span class="post-action-btn">
+              <i class="bi bi-chat"></i> @post.Comments.Count
+            </span>
+            @{ bool isLiked = Model.LikedPostIds.Contains(post.Id); }
+            <a href="/Home/Like/@post.Id" class="post-action-btn like" style="color:@(isLiked ? "#e74c3c" : "")">
+              <i class="bi bi-heart@(isLiked ? "-fill" : "")"></i> @post.LikeCount
+            </a>
+            <span class="post-action-btn">
+              <i class="bi bi-repeat"></i> @post.RepostCount
+            </span>
+            <a href="/Profile/Index/@post.UserId" class="post-action-btn">
+              <i class="bi bi-person"></i>
+            </a>
+            @if (post.UserId == userId)
+            {
+              <a href="/Home/DeletePost/@post.Id" class="post-action-btn danger"
+                onclick="return confirm('Delete this post?')">
+                <i class="bi bi-trash"></i>
+              </a>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <div class="p-3 d-flex justify-content-center border-top" style="border-color:var(--border) !important">
+      <nav>
+        <ul class="pagination dark-pagination mb-0">
+          <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
+          <li class="page-item active"><a class="page-link" href="#">1</a></li>
+          <li class="page-item"><a class="page-link" href="#">2</a></li>
+          <li class="page-item"><a class="page-link" href="#">3</a></li>
+          <li class="page-item"><a class="page-link" href="#">Next</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+
+  <div class="col-lg-4 d-none d-lg-block p-3">
+    <div class="widget-box">
+      <h6><i class="bi bi-fire me-2" style="color:#e74c3c"></i>Trending</h6>
+      <div style="border-bottom:1px solid var(--border);padding:8px 0">
+        <div style="color:var(--text-muted);font-size:0.75rem">Technology</div>
+        <div style="font-weight:600">#Bootstrap5</div>
+        <div style="color:var(--text-muted);font-size:0.75rem">8.7K posts</div>
+      </div>
+      <div style="border-bottom:1px solid var(--border);padding:8px 0">
+        <div style="color:var(--text-muted);font-size:0.75rem">Coding</div>
+        <div style="font-weight:600">#JavaScript</div>
+        <div style="color:var(--text-muted);font-size:0.75rem">45K posts</div>
+      </div>
+      <div style="padding:8px 0">
+        <div style="color:var(--text-muted);font-size:0.75rem">Education</div>
+        <div style="font-weight:600">#ASPNetCore</div>
+        <div style="color:var(--text-muted);font-size:0.75rem">3.1K posts</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    initCharCounter('postContent', 'charCount', 280);
+    initLivePreview('postContent', 'livePreview');
+  });
+</script>
+}

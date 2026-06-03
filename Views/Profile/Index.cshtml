@@ -1,0 +1,213 @@
+@model (GetSocial.Models.User user, List<GetSocial.Models.Post> posts)
+@{
+    ViewData["Title"] = "Profile";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var user = Model.user;
+    var posts = Model.posts;
+    bool isOwn = ViewBag.IsOwnProfile;
+    bool isFollowing = ViewBag.IsFollowing;
+}
+
+<div class="row g-0">
+  <div class="col-lg-8 feed-col">
+
+    <div class="profile-banner"></div>
+
+    <div class="px-4 pb-3" style="border-bottom:1px solid var(--border)">
+      <div class="d-flex justify-content-between align-items-start">
+        <div class="profile-avatar">
+          @user.FullName.Substring(0, 1).ToUpper()
+        </div>
+        <div class="d-flex gap-2 mt-3">
+          @if (isOwn)
+          {
+            <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#editModal">
+              <i class="bi bi-pencil me-1"></i>Edit Profile
+            </button>
+          }
+          else
+          {
+            @if (isFollowing)
+            {
+              <a asp-controller="Profile" asp-action="Follow" asp-route-targetId="@user.Id" class="btn btn-sm btn-outline-secondary rounded-pill px-4 fw-bold">Following</a>
+            }
+            else
+            {
+              <a asp-controller="Profile" asp-action="Follow" asp-route-targetId="@user.Id" class="btn btn-sm btn-primary rounded-pill px-4 fw-bold">Follow</a>
+            }
+          }
+        </div>
+      </div>
+
+      <div class="mt-3">
+        <h5 class="fw-bold mb-0">@user.FullName</h5>
+        <div style="color:var(--text-muted);font-size:0.88rem">@@@user.Username</div>
+        @if (!string.IsNullOrEmpty(user.Bio))
+        {
+          <p class="mt-2 mb-1" style="font-size:0.95rem">@user.Bio</p>
+        }
+        <div class="d-flex gap-3 mt-1" style="color:var(--text-muted);font-size:0.83rem">
+          @if (!string.IsNullOrEmpty(user.Location))
+          {
+            <span><i class="bi bi-geo-alt me-1"></i>@user.Location</span>
+          }
+          <span><i class="bi bi-calendar3 me-1"></i>Joined @user.JoinedAt.ToString("MMMM yyyy")</span>
+        </div>
+      </div>
+
+      <div class="row mt-3 g-2" style="max-width:300px">
+        <div class="col-4 stat-box">
+          <div class="stat-num">@ViewBag.PostCount</div>
+          <div class="stat-label">Posts</div>
+        </div>
+        <div class="col-4 stat-box">
+          <div class="stat-num">@ViewBag.FollowerCount</div>
+          <div class="stat-label">Followers</div>
+        </div>
+        <div class="col-4 stat-box">
+          <div class="stat-num">@ViewBag.FollowingCount</div>
+          <div class="stat-label">Following</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="custom-tabs">
+      <div class="custom-tab active" onclick="showTab(this,'postsTab')">Posts</div>
+      <div class="custom-tab" onclick="showTab(this,'infoTab')">Info</div>
+    </div>
+
+    <div id="postsTab">
+      @if (!posts.Any())
+      {
+        <div class="p-5 text-center" style="color:var(--text-muted)">
+          <i class="bi bi-chat-square-text" style="font-size:2rem;opacity:0.3"></i>
+          <p class="mt-2">No posts yet.</p>
+        </div>
+      }
+      @foreach (var post in posts)
+      {
+        <div class="post-card">
+          <div class="avatar-circle">@user.FullName.Substring(0, 1).ToUpper()</div>
+          <div style="flex:1">
+            <div class="d-flex gap-2 align-items-center">
+              <span class="post-name">@user.FullName</span>
+              <span class="post-handle">@@@user.Username</span>
+              <span class="post-time">· @post.CreatedAt.ToString("MMM d")</span>
+            </div>
+            <div class="post-body">@post.Content</div>
+            <div class="post-actions">
+              <span class="post-action-btn"><i class="bi bi-heart"></i> @post.LikeCount</span>
+              <span class="post-action-btn"><i class="bi bi-repeat"></i> @post.RepostCount</span>
+              @if (isOwn)
+              {
+                <a href="/Home/DeletePost/@post.Id" class="post-action-btn danger" onclick="return confirm('Delete?')">
+                  <i class="bi bi-trash"></i>
+                </a>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div id="infoTab" style="display:none">
+      <div class="p-3">
+        <h6 class="fw-bold mb-3"><i class="bi bi-person-badge me-2" style="color:var(--primary)"></i>User Info</h6>
+        <div class="table-responsive">
+          <table class="table dark-table table-striped table-hover">
+            <thead>
+              <tr><th>Field</th><th>Value</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><i class="bi bi-person me-2 text-primary"></i>Full Name</td>
+                <td>@user.FullName</td>
+                <td><span class="badge badge-success-soft rounded-pill px-3">Active</span></td>
+              </tr>
+              <tr>
+                <td><i class="bi bi-at me-2 text-warning"></i>Username</td>
+                <td>@@@user.Username</td>
+                <td><span class="badge badge-primary-soft rounded-pill px-3">Verified</span></td>
+              </tr>
+              <tr>
+                <td><i class="bi bi-envelope me-2 text-info"></i>Email</td>
+                <td>@user.Email</td>
+                <td><span class="badge badge-success-soft rounded-pill px-3">Confirmed</span></td>
+              </tr>
+              <tr>
+                <td><i class="bi bi-geo-alt me-2 text-danger"></i>Location</td>
+                <td>@(string.IsNullOrEmpty(user.Location) ? "—" : user.Location)</td>
+                <td><span class="badge badge-warning-soft rounded-pill px-3">Public</span></td>
+              </tr>
+              <tr>
+                <td><i class="bi bi-calendar me-2 text-success"></i>Joined</td>
+                <td>@user.JoinedAt.ToString("MMMM d, yyyy")</td>
+                <td><span class="badge badge-success-soft rounded-pill px-3">Member</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="col-lg-4 d-none d-lg-block p-3">
+    <div class="widget-box">
+      <h6><i class="bi bi-person me-2" style="color:var(--primary)"></i>@user.FullName</h6>
+      <p style="color:var(--text-muted);font-size:0.88rem">@(string.IsNullOrEmpty(user.Bio) ? "No bio yet." : user.Bio)</p>
+      <div class="d-flex gap-3">
+        <div class="stat-box"><div class="stat-num">@ViewBag.PostCount</div><div class="stat-label">Posts</div></div>
+        <div class="stat-box"><div class="stat-num">@ViewBag.FollowerCount</div><div class="stat-label">Followers</div></div>
+        <div class="stat-box"><div class="stat-num">@ViewBag.FollowingCount</div><div class="stat-label">Following</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (isOwn)
+{
+  <div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content" style="background:var(--dark2);border-color:var(--border);color:var(--text)">
+        <div class="modal-header" style="border-color:var(--border)">
+          <h5 class="modal-title">Edit Profile</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form asp-action="Edit" asp-controller="Profile" method="post">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label" style="color:var(--text-muted)">Full Name</label>
+              <input type="text" name="fullName" class="form-control dark-input" value="@user.FullName" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" style="color:var(--text-muted)">Bio</label>
+              <textarea name="bio" class="form-control dark-input" rows="3">@user.Bio</textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" style="color:var(--text-muted)">Location</label>
+              <input type="text" name="location" class="form-control dark-input" value="@user.Location">
+            </div>
+          </div>
+          <div class="modal-footer" style="border-color:var(--border)">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+}
+
+@section Scripts {
+<script>
+  function showTab(el, tabId) {
+    document.querySelectorAll('.custom-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    ['postsTab','infoTab'].forEach(id => {
+      var el = document.getElementById(id);
+      if (el) el.style.display = id === tabId ? 'block' : 'none';
+    });
+  }
+</script>
+}

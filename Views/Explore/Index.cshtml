@@ -1,0 +1,160 @@
+@model List<GetSocial.Models.User>
+@{
+    ViewData["Title"] = "Explore";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var popularPosts = ViewBag.PopularPosts as List<GetSocial.Models.Post>;
+    int currentUserId = ViewBag.CurrentUserId;
+}
+
+<div class="row g-0">
+  <div class="col-lg-8 feed-col">
+    <div class="feed-header">
+      <i class="bi bi-hash me-2" style="color:var(--primary)"></i>Explore
+    </div>
+
+    <!-- ARAMA (Week 10: input event) -->
+    <div class="p-3" style="border-bottom:1px solid var(--border)">
+      <form method="get" asp-action="Index">
+        <div class="search-bar">
+          <i class="bi bi-search"></i>
+          <input type="text" name="search" value="@ViewBag.Search" placeholder="Search people..." id="searchInput">
+          <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Search</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- FİLTRE (Bootstrap Button Group — Week 6) -->
+    <div class="d-flex align-items-center justify-content-between px-3 py-2" style="border-bottom:1px solid var(--border)">
+      <div class="btn-group btn-group-sm">
+        <button class="btn btn-primary active">All</button>
+        <button class="btn btn-outline-secondary">People</button>
+        <button class="btn btn-outline-secondary">Posts</button>
+      </div>
+      <!-- Dropdown (Week 6-7) -->
+      <div class="dropdown">
+        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+          <i class="bi bi-sliders me-1"></i>Sort
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark" style="background:var(--dark3);border-color:var(--border)">
+          <li><a class="dropdown-item active" href="#"><i class="bi bi-people me-2"></i>Most Followers</a></li>
+          <li><a class="dropdown-item" href="#"><i class="bi bi-clock me-2"></i>Newest</a></li>
+          <li><a class="dropdown-item" href="#"><i class="bi bi-chat me-2"></i>Most Posts</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- KULLANICI LİSTESİ -->
+    <div class="p-3">
+      <h6 class="fw-bold mb-3" style="color:var(--text-muted);font-size:0.78rem;text-transform:uppercase;letter-spacing:1px">
+        People (@Model.Count)
+      </h6>
+
+      @if (!Model.Any())
+      {
+        <div class="text-center p-4" style="color:var(--text-muted)">
+          <i class="bi bi-search" style="font-size:2rem;opacity:0.3"></i>
+          <p class="mt-2">No users found.</p>
+        </div>
+      }
+
+      <!-- Bootstrap 3-column grid (Week 4) -->
+      <div class="row g-3" id="userGrid">
+        @foreach (var user in Model)
+        {
+          <div class="col-12 col-md-6">
+            <div class="dark-card p-3 user-card">
+              <div class="d-flex align-items-center gap-3">
+                <a href="/Profile/Index/@user.Id" style="text-decoration:none">
+                  <div class="avatar-circle">
+                    @user.FullName.Substring(0, 1).ToUpper()
+                  </div>
+                </a>
+                <div style="flex:1">
+                  <a href="/Profile/Index/@user.Id" style="text-decoration:none;color:var(--text)">
+                    <div class="fw-bold" style="font-size:0.93rem">@user.FullName</div>
+                  </a>
+                  <div style="color:var(--text-muted);font-size:0.82rem">@@@user.Username</div>
+                  @if (!string.IsNullOrEmpty(user.Bio))
+                  {
+                    <div style="color:var(--text-muted);font-size:0.8rem;margin-top:2px">@user.Bio</div>
+                  }
+                </div>
+                <a href="/Profile/Follow/@user.Id" class="btn btn-sm btn-outline-primary rounded-pill px-3" style="font-size:0.8rem;white-space:nowrap">Follow</a>
+              </div>
+              <div class="d-flex gap-3 mt-2" style="font-size:0.8rem;color:var(--text-muted)">
+                <span><strong style="color:var(--text)">@user.Posts.Count</strong> posts</span>
+                <span><strong style="color:var(--text)">@user.Followers.Count</strong> followers</span>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- POPULAR POSTS -->
+    <div class="p-3" style="border-top:1px solid var(--border)">
+      <h6 class="fw-bold mb-3" style="color:var(--text-muted);font-size:0.78rem;text-transform:uppercase;letter-spacing:1px">
+        <i class="bi bi-fire me-1" style="color:#e74c3c"></i> Popular Posts
+      </h6>
+      @if (popularPosts != null)
+      {
+        @foreach (var post in popularPosts)
+        {
+          <div class="post-card">
+            <div class="avatar-circle">@post.User.FullName.Substring(0, 1).ToUpper()</div>
+            <div style="flex:1">
+              <div class="d-flex gap-2">
+                <span class="post-name">@post.User.FullName</span>
+                <span class="post-handle">@@@post.User.Username</span>
+              </div>
+              <div class="post-body">@post.Content</div>
+              <div class="post-actions">
+                <span class="post-action-btn"><i class="bi bi-heart"></i> @post.LikeCount</span>
+                <span class="post-action-btn"><i class="bi bi-repeat"></i> @post.RepostCount</span>
+              </div>
+            </div>
+          </div>
+        }
+      }
+    </div>
+
+    </div>
+
+    <!-- PAGINATION (Week 6-8) -->
+    <div class="p-3 d-flex justify-content-center" style="border-top:1px solid var(--border)">
+      <nav>
+        <ul class="pagination dark-pagination mb-0">
+          <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
+          <li class="page-item active"><a class="page-link" href="#">1</a></li>
+          <li class="page-item"><a class="page-link" href="#">2</a></li>
+          <li class="page-item"><a class="page-link" href="#">3</a></li>
+          <li class="page-item"><a class="page-link" href="#">Next</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+
+  <!-- SAĞ SIDEBAR -->
+  <div class="col-lg-4 d-none d-lg-block p-3">
+    <div class="widget-box">
+      <h6><i class="bi bi-graph-up me-2" style="color:var(--primary)"></i>Stats</h6>
+      <div class="d-flex justify-content-between mb-2">
+        <span style="color:var(--text-muted);font-size:0.88rem">Total Users</span>
+        <span class="fw-bold">@Model.Count</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+<script>
+  // DOM: Live filter (Week 10)
+  document.getElementById('searchInput').addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('.user-card').forEach(card => {
+      card.closest('.col-12').style.display =
+        card.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+</script>
+}
